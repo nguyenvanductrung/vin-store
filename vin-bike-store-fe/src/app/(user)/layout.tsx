@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { ReactNode } from 'react';
 import { Clock3, Phone, MapPin } from '@/components/icons';
 import HeaderNav from './HeaderNav';
@@ -42,8 +43,8 @@ export default async function UserLayout({ children }: { children: ReactNode }) 
           <div className="min-h-screen flex flex-col font-sans bg-background text-foreground selection:bg-vf-blue selection:text-white">
         <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
           <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-            <Link href="/" aria-label={`${config.name} — Trang chủ`} className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vf-blue">
-              <span className="text-lg font-extrabold tracking-tight text-slate-950 sm:text-xl">{config.name}</span>
+            <Link href="/" aria-label="Phương Anh Xe Điện — Trang chủ" className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vf-blue">
+              <Image src="/logo-v2.png" alt="Phương Anh Xe Điện" width={180} height={90} className="h-16 w-32 object-contain sm:h-20 sm:w-40" priority />
             </Link>
             <HeaderNav />
             <div className="flex shrink-0 items-center gap-2">
