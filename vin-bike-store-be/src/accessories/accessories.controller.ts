@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, ParseIntPipe } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Roles, RolesGuard } from '../auth/roles';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AccessoriesService } from './accessories.service';
 import { CreateAccessoryDto, UpdateAccessoryDto } from './dto/accessory.dto';
@@ -25,7 +26,8 @@ export class AccessoriesController {
 @ApiTags('Quản trị Phụ kiện (Admin Accessories)')
 @ApiBearerAuth()
 @Controller('admin/accessories')
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'), RolesGuard)
+@Roles('ADMIN')
 export class AdminAccessoriesController {
   constructor(private readonly service: AccessoriesService) {}
 

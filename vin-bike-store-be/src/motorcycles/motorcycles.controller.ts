@@ -5,8 +5,10 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { MotorcyclesService } from './motorcycles.service';
-import { CreateMotorcycleDto, FilterMotorcycleDto, UpdateMotorcycleDto } from './dto/motorcycle.dto';
+import { AdjustInventoryDto, CreateMotorcycleDto, FilterMotorcycleDto, SetDiscontinuedDto, UpdateMotorcycleDto } from './dto/motorcycle.dto';
 import { MotorcycleType } from '@prisma/client';
+import { Roles, RolesGuard, CurrentUser } from '../auth/roles';
+import type { AuthPrincipal } from '../auth/auth.service';
 
 // -------- PUBLIC --------
 @ApiTags('Xe máy (Motorcycles)')
@@ -37,7 +39,8 @@ export class MotorcyclesController {
 @ApiTags('Quản trị Xe máy mới (Admin New Bikes)')
 @ApiBearerAuth()
 @Controller('admin/new-motorcycles')
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'), RolesGuard)
+@Roles('ADMIN')
 export class AdminNewMotorcyclesController {
   constructor(private readonly service: MotorcyclesService) {}
 
@@ -71,6 +74,21 @@ export class AdminNewMotorcyclesController {
     return this.service.update(id, { ...dto, type: MotorcycleType.new });
   }
 
+  @Patch(':id/inventory')
+  adjustInventory(@CurrentUser() user: AuthPrincipal, @Param('id', ParseIntPipe) id: number, @Body() dto: AdjustInventoryDto) {
+    return this.service.adjustInventory(id, user.id, dto);
+  }
+
+  @Get(':id/inventory-history')
+  inventoryHistory(@Param('id', ParseIntPipe) id: number, @Query('page') page?: string, @Query('limit') limit?: string) {
+    return this.service.inventoryHistory(id, Number(page) || 1, Number(limit) || 50);
+  }
+
+  @Patch(':id/discontinued')
+  discontinue(@Param('id', ParseIntPipe) id: number, @Body() dto: SetDiscontinuedDto) {
+    return this.service.setDiscontinued(id, dto);
+  }
+
   @ApiOperation({ summary: 'Xóa xe máy mới' })
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
@@ -82,7 +100,8 @@ export class AdminNewMotorcyclesController {
 @ApiTags('Quản trị Xe máy cũ (Admin Old Bikes)')
 @ApiBearerAuth()
 @Controller('admin/old-motorcycles')
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'), RolesGuard)
+@Roles('ADMIN')
 export class AdminOldMotorcyclesController {
   constructor(private readonly service: MotorcyclesService) {}
 
@@ -116,10 +135,25 @@ export class AdminOldMotorcyclesController {
     return this.service.update(id, { ...dto, type: MotorcycleType.old });
   }
 
+  @Patch(':id/inventory')
+  adjustInventory(@CurrentUser() user: AuthPrincipal, @Param('id', ParseIntPipe) id: number, @Body() dto: AdjustInventoryDto) {
+    return this.service.adjustInventory(id, user.id, dto);
+  }
+
+  @Get(':id/inventory-history')
+  inventoryHistory(@Param('id', ParseIntPipe) id: number, @Query('page') page?: string, @Query('limit') limit?: string) {
+    return this.service.inventoryHistory(id, Number(page) || 1, Number(limit) || 50);
+  }
+
+  @Patch(':id/discontinued')
+  discontinue(@Param('id', ParseIntPipe) id: number, @Body() dto: SetDiscontinuedDto) {
+    return this.service.setDiscontinued(id, dto);
+  }
+
   @ApiOperation({ summary: 'Đánh dấu xe máy cũ đã bán' })
   @Patch(':id/sold')
-  markAsSold(@Param('id', ParseIntPipe) id: number) {
-    return this.service.markAsSold(id);
+  markAsSold(@CurrentUser() user: AuthPrincipal, @Param('id', ParseIntPipe) id: number) {
+    return this.service.markAsSold(id, user.id);
   }
 
   @ApiOperation({ summary: 'Xóa xe máy cũ' })

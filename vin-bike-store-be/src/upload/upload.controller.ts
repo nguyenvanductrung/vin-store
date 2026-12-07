@@ -1,5 +1,6 @@
 import { Controller, Post, Delete, Put, Body, UseInterceptors, UploadedFile, UploadedFiles, BadRequestException, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Roles, RolesGuard } from '../auth/roles';
 import { FilesInterceptor, FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiOperation, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { memoryStorage } from 'multer';
@@ -7,7 +8,8 @@ import { deleteLocalUpload, replaceLocalUpload, saveLocalUpload } from '../stora
 
 @ApiTags('Tải lên (Upload)')
 @Controller('upload')
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'), RolesGuard)
+@Roles('ADMIN')
 export class UploadController {
   @ApiOperation({ summary: 'Tải lên nhiều ảnh' })
   @ApiConsumes('multipart/form-data')

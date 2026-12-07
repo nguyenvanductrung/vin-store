@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Gauge, Maximize2, Phone, Send, ShieldCheck, X } from '@/components/icons';
 import MotorcycleCard, { formatVnd } from '@/components/catalog/MotorcycleCard';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, customerFetch, getCustomerToken } from '@/lib/api';
 import type { Motorcycle } from '@/lib/catalog-types';
 import { formatSegmentLabel } from '@/lib/catalog-labels';
 import { getMotorcycleDisplayImage } from '@/lib/motorcycle-image';
@@ -36,13 +36,15 @@ export default function ProductDetail({ motorcycle }: { motorcycle: Motorcycle }
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [cartBusy, setCartBusy] = useState(false);
+  const [cartMessage, setCartMessage] = useState('');
   const [related, setRelated] = useState<Motorcycle[]>([]);
   const lightboxRef = useRef<HTMLDivElement>(null);
   const closeLightboxRef = useRef<HTMLButtonElement>(null);
   const lightboxTriggerRef = useRef<HTMLButtonElement>(null);
 
   const selectedColor = colors[selectedColorIndex] ?? colors[0];
-  const selectedVariant = isNew && !usesModelColors ? motorcycle.colors?.[selectedColorIndex] : undefined;
+  const selectedVariant = isNew && !usesModelColors ? motorcycle.colors?.find((color) => color.id === selectedColor?.id) : undefined;
   const images = useMemo(() => {
     const candidates = [
       selectedColor?.image,
@@ -62,12 +64,19 @@ export default function ProductDetail({ motorcycle }: { motorcycle: Motorcycle }
   const originalPriceCandidate = Number(selectedVariant ? selectedVariant.original_price ?? 0 : motorcycle.original_price ?? 0);
   const originalPrice = Number.isFinite(originalPriceCandidate) && originalPriceCandidate > price ? originalPriceCandidate : 0;
   const segment = formatSegmentLabel(motorcycle.base_motorcycle?.segment) || 'Xe máy điện VinFast';
-  const stockLabel = motorcycle.stock_status === 'sold'
+  const selectedQuantity = selectedVariant ? Number(selectedVariant.quantity ?? 0) : Number(motorcycle.quantity ?? 0);
+  const canOrderSelected = isNew && !motorcycle.is_discontinued && motorcycle.stock_status !== 'sold'
+    && (selectedVariant ? selectedVariant.is_active !== false && !selectedVariant.is_discontinued && selectedQuantity > 0 : motorcycle.quantity != null && selectedQuantity > 0 && !motorcycle.colors?.length);
+  const stockLabel = motorcycle.is_discontinued
+    ? 'Ngừng bán'
+    : selectedVariant
+      ? selectedQuantity > 0 ? `Còn ${selectedQuantity} xe` : 'Hết hàng'
+      : motorcycle.stock_status === 'sold'
     ? 'Đã bán'
     : isNew && Number(motorcycle.quantity ?? 0) > 0
       ? `Có sẵn tại cửa hàng · ${motorcycle.quantity} xe`
       : isNew
-        ? 'Có thể đặt'
+        ? motorcycle.colors?.length ? 'Chưa có biến thể còn hàng' : 'Chưa khai báo tồn kho'
         : 'Đang được cửa hàng đăng bán';
 
   const specs = [
@@ -165,6 +174,34 @@ export default function ProductDetail({ motorcycle }: { motorcycle: Motorcycle }
     else router.push(safeReturnPath(new URLSearchParams(window.location.search).get('from'), fallbackPath), { scroll: false });
   };
 
+  const addToCart = async () => {
+    if (!getCustomerToken()) {
+      router.push(`/tai-khoan/dang-nhap?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      return;
+    }
+    setCartBusy(true);
+    setCartMessage('');
+    try {
+      const response = await customerFetch('/cart/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ motorcycleId: motorcycle.id, ...(selectedVariant?.id ? { motorcycleColorId: selectedVariant.id } : {}), quantity: 1 }),
+      });
+      if (response.status === 401) {
+        localStorage.removeItem('customer_token');
+        router.push(`/tai-khoan/dang-nhap?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+        return;
+      }
+      const result = await response.json().catch(() => ({})) as { message?: string };
+      if (!response.ok) throw new Error(result.message || 'Chưa thể thêm xe vào giỏ hàng.');
+      setCartMessage('Đã thêm vào giỏ hàng.');
+    } catch (error) {
+      setCartMessage(error instanceof Error ? error.message : 'Kết nối đang gián đoạn.');
+    } finally {
+      setCartBusy(false);
+    }
+  };
+
   return <div className="min-h-screen bg-[#f7f9fc] pb-28 lg:pb-16">
     <div className="border-b border-slate-200 bg-white/90">
       <div className="site-container flex h-12 items-center justify-between gap-3">
@@ -208,7 +245,7 @@ export default function ProductDetail({ motorcycle }: { motorcycle: Motorcycle }
           <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-extrabold ${motorcycle.stock_status === 'sold' ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-700'}`}><span aria-hidden="true" className={`size-2 rounded-full ${motorcycle.stock_status === 'sold' ? 'bg-slate-400' : 'bg-emerald-500'}`} />{stockLabel}</span>
-              {motorcycle.battery_option && <span className="text-xs font-semibold text-slate-500">{motorcycle.battery_option}</span>}
+              {(selectedVariant?.battery_option || motorcycle.battery_option) && <span className="text-xs font-semibold text-slate-500">{selectedVariant?.battery_option || motorcycle.battery_option}</span>}
             </div>
             <div className="mt-5">
               {originalPrice > 0 && <p className="text-sm font-semibold text-slate-400 line-through">{formatVnd(originalPrice)}</p>}
@@ -226,6 +263,12 @@ export default function ProductDetail({ motorcycle }: { motorcycle: Motorcycle }
               </div>
               {usesModelColors && <p className="mt-3 text-xs leading-5 text-slate-500">Các màu của dòng xe. Liên hệ cửa hàng để xác nhận giá và khả năng đặt màu bạn chọn.</p>}
             </fieldset>}
+
+            {isNew && <div className="mt-6 border-t border-slate-100 pt-5">
+              <button type="button" onClick={() => void addToCart()} disabled={!canOrderSelected || cartBusy} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-vf-blue px-4 text-sm font-extrabold text-white transition hover:bg-vf-blue-dark disabled:cursor-not-allowed disabled:bg-slate-300">{cartBusy ? 'Đang thêm…' : canOrderSelected ? 'Thêm vào giỏ hàng' : stockLabel}</button>
+              {cartMessage && <p role={cartMessage.startsWith('Đã thêm') ? 'status' : 'alert'} className={`mt-2 text-sm font-semibold ${cartMessage.startsWith('Đã thêm') ? 'text-emerald-700' : 'text-rose-700'}`}>{cartMessage}</p>}
+              <Link href="/dat-lich" className="mt-3 inline-flex min-h-10 w-full items-center justify-center text-sm font-bold text-vf-blue hover:text-vf-blue-dark">Đặt lịch tư vấn hoặc lái thử</Link>
+            </div>}
 
             {(shop.phone || shop.zaloUrl) && <div className="mt-6 hidden grid-cols-2 gap-3 lg:grid">
               {shop.phone && <a href={shop.phoneHref} onClick={() => trackClarityEvent('contact_phone_click')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-vf-blue px-4 text-sm font-extrabold text-white hover:bg-vf-blue-dark"><Phone size={17} aria-hidden="true" /> Gọi cửa hàng</a>}

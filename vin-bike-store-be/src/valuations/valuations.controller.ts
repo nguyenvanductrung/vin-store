@@ -1,5 +1,6 @@
 import { BadRequestException, Body, Controller, Get, Patch, Post, UploadedFiles, UseGuards, UseInterceptors, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Roles, RolesGuard } from '../auth/roles';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { memoryStorage } from 'multer';
@@ -41,7 +42,8 @@ export class ValuationsController {
 @ApiTags('Quản trị Định giá (Admin Valuations)')
 @ApiBearerAuth()
 @Controller('admin/valuations')
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'), RolesGuard)
+@Roles('STAFF', 'ADMIN')
 export class AdminValuationsController {
   constructor(private readonly service: ValuationsService) {}
 

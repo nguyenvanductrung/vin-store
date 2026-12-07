@@ -6,28 +6,34 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   Bike, ChevronRight, ClipboardList, ExternalLink, History, Layers, LayoutDashboard, LogOut, Menu, Newspaper, Package, Settings, X, type IconComponent,
 } from '@/components/icons';
-import { apiFetch, adminFetch, getAdminToken } from '@/lib/api';
+import { adminFetch, getAdminToken } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { AdminFeedbackProvider } from '@/components/admin/feedback';
 
-type NavItem = { href: string; label: string; icon: IconComponent; badgeKey?: 'pendingValuations' };
+type NavItem = { href: string; label: string; icon: IconComponent; badgeKey?: 'pendingValuations'; roles?: ('ADMIN' | 'STAFF')[] };
 const navGroups: { label?: string; items: NavItem[] }[] = [
-  { items: [{ href: '/admin/dashboard', label: 'Tổng quan', icon: LayoutDashboard }] },
+  { items: [{ href: '/admin/dashboard', label: 'Tổng quan', icon: LayoutDashboard, roles: ['ADMIN'] }] },
   {
     label: 'Kho hàng',
     items: [
-      { href: '/admin/base-models', label: 'Dòng xe', icon: Layers },
-      { href: '/admin/new-motorcycles', label: 'Xe mới', icon: Bike },
-      { href: '/admin/old-motorcycles', label: 'Xe cũ', icon: History },
-      { href: '/admin/accessories', label: 'Phụ kiện', icon: Package },
+      { href: '/admin/base-models', label: 'Dòng xe', icon: Layers, roles: ['ADMIN'] },
+      { href: '/admin/new-motorcycles', label: 'Xe mới', icon: Bike, roles: ['ADMIN'] },
+      { href: '/admin/old-motorcycles', label: 'Xe cũ', icon: History, roles: ['ADMIN'] },
+      { href: '/admin/accessories', label: 'Phụ kiện', icon: Package, roles: ['ADMIN'] },
     ],
   },
   {
     label: 'Khách hàng',
-    items: [{ href: '/admin/valuations', label: 'Định giá xe cũ', icon: ClipboardList, badgeKey: 'pendingValuations' }],
+    items: [
+      { href: '/admin/orders', label: 'Đơn hàng', icon: Package, roles: ['STAFF', 'ADMIN'] },
+      { href: '/admin/appointments', label: 'Tư vấn & lái thử', icon: ClipboardList, roles: ['STAFF', 'ADMIN'] },
+      { href: '/admin/valuations', label: 'Định giá xe cũ', icon: ClipboardList, badgeKey: 'pendingValuations', roles: ['STAFF', 'ADMIN'] },
+      { href: '/admin/accounts', label: 'Tài khoản', icon: ClipboardList, roles: ['ADMIN'] },
+    ],
   },
-  { label: 'Nội dung', items: [{ href: '/admin/articles', label: 'Tin tức & Blog', icon: Newspaper }] },
-  { label: 'Hệ thống', items: [{ href: '/admin/settings', label: 'Cấu hình cửa hàng', icon: Settings }] },
+  { label: 'Đối soát', items: [{ href: '/admin/reports', label: 'Báo cáo doanh thu', icon: ClipboardList, roles: ['ADMIN'] }] },
+  { label: 'Nội dung', items: [{ href: '/admin/articles', label: 'Tin tức & Blog', icon: Newspaper, roles: ['ADMIN'] }] },
+  { label: 'Hệ thống', items: [{ href: '/admin/settings', label: 'Cấu hình cửa hàng', icon: Settings, roles: ['ADMIN'] }] },
 ];
 
 const crumbLabels: Record<string, string> = {
@@ -39,6 +45,10 @@ const crumbLabels: Record<string, string> = {
   valuations: 'Định giá xe cũ',
   articles: 'Tin tức & Blog',
   settings: 'Cấu hình cửa hàng',
+  orders: 'Đơn hàng',
+  appointments: 'Tư vấn & lái thử',
+  accounts: 'Tài khoản',
+  reports: 'Báo cáo doanh thu',
   new: 'Thêm mới',
   edit: 'Chỉnh sửa',
 };
@@ -57,24 +67,40 @@ function buildCrumbs(pathname: string) {
   return crumbs;
 }
 
+function canAccessAdminPath(pathname: string, role: 'ADMIN' | 'STAFF') {
+  return navGroups.some((group) => group.items.some((item) => item.href === pathname && (!item.roles || item.roles.includes(role))));
+}
+
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const isLoginPage = pathname === '/admin/login';
   const [authChecked, setAuthChecked] = useState(false);
+  const [currentRole, setCurrentRole] = useState<'ADMIN' | 'STAFF' | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [badges, setBadges] = useState<{ pendingValuations?: number }>({});
 
   useEffect(() => {
     if (isLoginPage) return;
     if (!getAdminToken()) { router.replace('/admin/login'); return; }
-    const frameId = window.requestAnimationFrame(() => setAuthChecked(true));
-    return () => window.cancelAnimationFrame(frameId);
+    let active = true;
+    void adminFetch('/auth/profile')
+      .then(async (response) => response.ok ? response.json() as Promise<{ role?: 'ADMIN' | 'STAFF' }> : null)
+      .then((profile) => { if (active) setCurrentRole(profile?.role === 'STAFF' ? 'STAFF' : 'ADMIN'); })
+      .catch(() => { if (active) setCurrentRole('ADMIN'); })
+      .finally(() => { if (active) setAuthChecked(true); });
+    return () => { active = false; };
   }, [isLoginPage, router]);
+
+  useEffect(() => {
+    if (!isLoginPage && authChecked && currentRole && !canAccessAdminPath(pathname, currentRole)) {
+      router.replace(currentRole === 'STAFF' ? '/admin/orders' : '/admin/dashboard');
+    }
+  }, [isLoginPage, authChecked, currentRole, pathname, router]);
 
   // Pending-valuation badge in the sidebar (refreshes on navigation)
   useEffect(() => {
-    if (isLoginPage || !authChecked) return;
+    if (isLoginPage || !authChecked || currentRole !== 'ADMIN') return;
     let active = true;
     adminFetch('/admin/dashboard')
       .then(async (res) => {
@@ -84,7 +110,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       })
       .catch(() => {});
     return () => { active = false; };
-  }, [isLoginPage, authChecked, pathname]);
+  }, [isLoginPage, authChecked, pathname, currentRole]);
 
   // Close the mobile drawer when the route changes
   useEffect(() => {
@@ -95,7 +121,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   const handleLogout = async () => {
-    try { await apiFetch('/auth/logout', { method: 'POST' }); } catch { /* ignore */ }
+    try { await adminFetch('/auth/logout', { method: 'POST' }); } catch { /* ignore */ }
     localStorage.removeItem('admin_token');
     router.push('/admin/login');
   };
@@ -113,6 +139,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const crumbs = buildCrumbs(pathname);
+  const visibleNavGroups = navGroups.map((group) => ({ ...group, items: group.items.filter((item) => !item.roles || (currentRole && item.roles.includes(currentRole))) })).filter((group) => group.items.length > 0);
 
   const sidebar = (
     <div className="flex h-full flex-col">
@@ -128,7 +155,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       </div>
 
       <nav aria-label="Điều hướng quản trị" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
-        {navGroups.map((group, index) => (
+        {visibleNavGroups.map((group, index) => (
           <div key={group.label ?? index}>
             {group.label && <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{group.label}</p>}
             <ul className="space-y-0.5">

@@ -1,7 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateMotorcycleDto, FilterMotorcycleDto, UpdateMotorcycleDto } from './dto/motorcycle.dto';
+import { AdjustInventoryDto, CreateMotorcycleDto, FilterMotorcycleDto, SetDiscontinuedDto, UpdateMotorcycleDto } from './dto/motorcycle.dto';
 import { colorKey } from '../common/color';
+import { randomUUID } from 'node:crypto';
 
 const motorcycleInclude = {
   colors: { orderBy: { id: 'asc' as const } },
@@ -15,9 +17,11 @@ export class MotorcyclesService {
   constructor(private prisma: PrismaService) {}
 
   async findAll(filter: FilterMotorcycleDto) {
-    const where: any = { stock_status: 'available' };
+    const where: any = { stock_status: 'available', is_discontinued: false };
 
     if (filter.type) where.type = filter.type;
+    if (filter.type === 'old') where.quantity = { gt: 0 };
+    if (!filter.type) where.OR = [{ type: 'new' }, { quantity: { gt: 0 } }];
     const baseMotorcycleFilter: Record<string, unknown> = {
       brand: { equals: 'VinFast', mode: 'insensitive' },
     };
@@ -48,6 +52,7 @@ export class MotorcyclesService {
       where: {
         is_featured: true,
         stock_status: 'available',
+        is_discontinued: false,
         base_motorcycle: { is: { brand: { equals: 'VinFast', mode: 'insensitive' } } },
       },
       orderBy: { createdAt: 'desc' },
@@ -75,6 +80,8 @@ export class MotorcyclesService {
       where: {
         slug,
         stock_status: 'available',
+        is_discontinued: false,
+        OR: [{ type: 'new' }, { quantity: { gt: 0 } }],
         base_motorcycle: { is: { brand: { equals: 'VinFast', mode: 'insensitive' } } },
       },
       include: motorcycleInclude,
@@ -96,13 +103,17 @@ export class MotorcyclesService {
     const slug = this.generateSlug(dto.name);
     const { colors, stock_status, ...data } = dto;
     const pricing = this.variantPricing(colors);
+    const variantQuantity = colors?.length ? colors.reduce((sum, color) => sum + (color.is_active === false ? 0 : color.quantity ?? 0), 0) : undefined;
+    const quantity = variantQuantity ?? data.quantity ?? (dto.type === 'old' ? 1 : 0);
     return this.prisma.motorcycle.create({
       data: {
         ...data,
         ...pricing,
-        stock_status: stock_status ?? 'available',
+        stock_status: stock_status ?? (dto.type === 'old' && quantity === 0 ? 'sold' : 'available'),
+        quantity,
+        sku: `BIKE-${randomUUID()}`,
         slug,
-        colors: colors ? { create: colors } : undefined,
+        colors: colors ? { create: colors.map((color) => ({ ...color, sku: `VAR-${randomUUID()}` })) } : undefined,
       },
     });
   }
@@ -112,6 +123,13 @@ export class MotorcyclesService {
     this.assertValidColors(dto.type ?? existing.type, dto.colors);
     await this.assertVinFastBaseMotorcycle(dto.base_motorcycle_id ?? existing.base_motorcycle_id);
     const { colors, stock_status, ...data } = dto;
+    const type = dto.type ?? existing.type;
+    const variantQuantity = colors?.length ? colors.reduce((sum, color) => {
+      const previous = existing.colors.find((oldColor) => colorKey(oldColor.color_name) === colorKey(color.color_name));
+      const active = color.is_active ?? previous?.is_active ?? true;
+      return sum + (active ? color.quantity ?? previous?.quantity ?? 0 : 0);
+    }, 0) : undefined;
+    const quantity = variantQuantity ?? data.quantity;
     this.assertHasRealImage([
       ...(dto.images ?? existing.images),
       ...((colors ?? existing.colors).map((color) => color.image)),
@@ -122,9 +140,18 @@ export class MotorcyclesService {
       data: {
         ...data,
         ...this.variantPricing(colors),
-        stock_status: stock_status ?? existing.stock_status,
-        // Nested writes roll back the removal if any part of the update fails.
-        colors: colors ? { deleteMany: {}, create: colors } : undefined,
+        quantity,
+        stock_status: stock_status ?? (quantity === undefined
+          ? existing.stock_status
+          : quantity > 0 || type === 'new' ? 'available' : 'sold'),
+        colors: colors ? {
+          update: existing.colors.filter((oldColor) => colors.some((nextColor) => colorKey(nextColor.color_name) === colorKey(oldColor.color_name))).map((oldColor) => {
+            const nextColor = colors.find((candidate) => colorKey(candidate.color_name) === colorKey(oldColor.color_name))!;
+            return { where: { id: oldColor.id }, data: nextColor };
+          }),
+          create: colors.filter((nextColor) => !existing.colors.some((oldColor) => colorKey(oldColor.color_name) === colorKey(nextColor.color_name))).map((color) => ({ ...color, sku: `VAR-${randomUUID()}` })),
+          updateMany: colors.length ? [{ where: { id: { notIn: existing.colors.filter((oldColor) => colors.some((nextColor) => colorKey(nextColor.color_name) === colorKey(oldColor.color_name))).map((color) => color.id) } }, data: { is_active: false, is_discontinued: true } }] : undefined,
+        } : undefined,
       },
     });
   }
@@ -149,16 +176,79 @@ export class MotorcyclesService {
     return { price: cheapest.price, original_price: cheapest.original_price ?? null };
   }
 
-  async markAsSold(id: number) {
+  async markAsSold(id: number, actorId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      const motorcycle = await tx.motorcycle.findUnique({ where: { id } });
+      if (!motorcycle) throw new NotFoundException('Không tìm thấy xe.');
+      if (motorcycle.stock_status === 'sold') return motorcycle;
+      const updated = await tx.motorcycle.update({ where: { id }, data: { stock_status: 'sold', quantity: 0 } });
+      if (motorcycle.quantity > 0) await tx.inventoryMovement.create({ data: {
+        motorcycleId: id, changedById: actorId, delta: -motorcycle.quantity,
+        quantityBefore: motorcycle.quantity, quantityAfter: 0, reason: 'Đánh dấu xe đã bán',
+      } });
+      return updated;
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }
+
+  async adjustInventory(id: number, actorId: number, input: AdjustInventoryDto) {
+    return this.prisma.$transaction(async (tx) => {
+      const motorcycle = await tx.motorcycle.findUnique({ where: { id }, include: { colors: true } });
+      if (!motorcycle) throw new NotFoundException('Không tìm thấy xe.');
+      const variant = input.motorcycleColorId ? motorcycle.colors.find((color) => color.id === input.motorcycleColorId) : undefined;
+      if (input.motorcycleColorId && !variant) throw new NotFoundException('Không tìm thấy phiên bản màu.');
+      const before = variant?.quantity ?? motorcycle.quantity;
+      if (before === input.quantity) return { success: true, quantity: before, changed: false };
+      if (variant) {
+        await tx.motorcycleColor.update({ where: { id: variant.id }, data: { quantity: input.quantity } });
+        const aggregateQuantity = motorcycle.colors.reduce((sum, color) =>
+          sum + (color.is_active && !color.is_discontinued ? color.id === variant.id ? input.quantity : color.quantity : 0), 0);
+        await tx.motorcycle.update({ where: { id }, data: {
+          quantity: aggregateQuantity,
+          stock_status: motorcycle.type === 'old' ? (aggregateQuantity > 0 ? 'available' : 'sold') : motorcycle.stock_status,
+        } });
+      } else await tx.motorcycle.update({ where: { id }, data: {
+        quantity: input.quantity,
+        stock_status: motorcycle.type === 'old' ? (input.quantity > 0 ? 'available' : 'sold') : motorcycle.stock_status,
+      } });
+      const movement = await tx.inventoryMovement.create({ data: {
+        motorcycleId: id,
+        motorcycleColorId: variant?.id,
+        changedById: actorId,
+        delta: input.quantity - before,
+        quantityBefore: before,
+        quantityAfter: input.quantity,
+        reason: input.reason,
+      } });
+      return { success: true, quantity: input.quantity, movement };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }
+
+  async inventoryHistory(id: number, page = 1, limit = 50) {
+    const motorcycle = await this.prisma.motorcycle.findUnique({ where: { id }, select: { id: true } });
+    if (!motorcycle) throw new NotFoundException('Không tìm thấy xe.');
+    const safePage = Math.max(1, page);
+    const safeLimit = Math.min(100, Math.max(1, limit));
+    const where = { motorcycleId: id };
+    const [data, total] = await Promise.all([
+      this.prisma.inventoryMovement.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (safePage - 1) * safeLimit, take: safeLimit, include: { changedBy: { select: { id: true, name: true } } } }),
+      this.prisma.inventoryMovement.count({ where }),
+    ]);
+    return { data, meta: { page: safePage, limit: safeLimit, total, totalPages: Math.ceil(total / safeLimit) } };
+  }
+
+  async setDiscontinued(id: number, input: SetDiscontinuedDto) {
     await this.findOne(id);
-    return this.prisma.motorcycle.update({
-      where: { id },
-      data: { stock_status: 'sold' },
-    });
+    return this.prisma.motorcycle.update({ where: { id }, data: { is_discontinued: input.isDiscontinued } });
   }
 
   async remove(id: number) {
     await this.findOne(id);
+    const linkedOrders = await this.prisma.orderItem.count({ where: { motorcycleId: id } });
+    if (linkedOrders) throw new ConflictException('Xe đã có đơn hàng; hãy ngừng bán để giữ lịch sử.');
+    const cartCount = await this.prisma.cartItem.count({ where: { motorcycleId: id } });
+    if (cartCount) throw new ConflictException('Xe đang có trong giỏ hàng; hãy ngừng bán thay vì xóa.');
+    const movementCount = await this.prisma.inventoryMovement.count({ where: { motorcycleId: id } });
+    if (movementCount) throw new ConflictException('Xe có lịch sử tồn kho; hãy ngừng bán để giữ lịch sử.');
     return this.prisma.motorcycle.delete({ where: { id } });
   }
 

@@ -20,6 +20,50 @@ enum StockStatus {
   sold
 }
 
+enum AccountRole {
+  CUSTOMER
+  STAFF
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  SHIPPING
+  COMPLETED
+  CANCELLED
+}
+
+enum AppointmentType {
+  CONSULTATION
+  TEST_RIDE
+}
+
+enum AppointmentStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  EXPIRED
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  READ
+}
+
+enum LeadType {
+  consultation
+  reservation
+}
+
 enum ValuationStatus {
   pending
   reviewed
@@ -90,6 +134,7 @@ model BaseMotorcycleColor {
 
 model Motorcycle {
   id               Int            @id @default(autoincrement())
+  sku              String         @unique
   name             String
   slug             String         @unique
   type             MotorcycleType
@@ -109,6 +154,8 @@ model Motorcycle {
   odo              Int?
   condition_status String?
   stock_status     StockStatus    @default(available)
+  quantity         Int            @default(0)
+  is_discontinued  Boolean        @default(false)
 
   description      String?
   images           String[]
@@ -118,6 +165,10 @@ model Motorcycle {
   updatedAt        DateTime       @updatedAt
 
   colors           MotorcycleColor[]
+  cartItems        CartItem[]
+  orderItems       OrderItem[]
+  inventoryMoves   InventoryMovement[]
+  appointments     Appointment[]
 
 
 
@@ -126,14 +177,22 @@ model Motorcycle {
 
 model MotorcycleColor {
   id             Int        @id @default(autoincrement())
+  sku            String     @unique
   motorcycle_id  Int
   hex_code       String
   color_name     String
+  battery_option String?
   price          Decimal    @db.Decimal(12, 0)
   original_price Decimal?   @db.Decimal(12, 0)
   image          String?
+  quantity       Int        @default(0)
+  is_active      Boolean    @default(true)
+  is_discontinued Boolean   @default(false)
 
   motorcycle     Motorcycle @relation(fields: [motorcycle_id], references: [id], onDelete: Cascade)
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+  inventoryMoves InventoryMovement[]
 
   @@map("motorcycle_colors")
 }
@@ -166,6 +225,7 @@ model Valuation {
   condition   String
   phone       String
   note        String?
+  staff_note  String?
   images      String[]
   status      ValuationStatus @default(pending)
 
@@ -175,14 +235,225 @@ model Valuation {
   @@map("valuations")
 }
 
+// Keep historical BTL lead records after introducing the separate appointment flow.
+model Lead {
+  id   Int      @id @default(autoincrement())
+  type LeadType @default(consultation)
+  note String?
+
+  @@map("leads")
+}
+
 
 model AdminUser {
   id        Int      @id @default(autoincrement())
   username  String   @unique
   password  String
+  isActive  Boolean  @default(true)
+  tokenVersion Int  @default(0)
   createdAt DateTime @default(now())
 
   @@map("admin_users")
+}
+
+model Account {
+  id            Int         @id @default(autoincrement())
+  email         String      @unique
+  username      String?     @unique
+  password      String
+  name          String
+  phone         String?
+  address       String?
+  role          AccountRole @default(CUSTOMER)
+  isActive      Boolean     @default(true)
+  tokenVersion  Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  cart                 Cart?
+  orders               Order[]
+  orderStatusChanges   OrderStatusHistory[]
+  inventoryMoves       InventoryMovement[]
+  appointmentsAssigned Appointment[] @relation("AppointmentAssignee")
+  notifications        Notification[]
+  auditLogs            AuditLog[]
+
+  @@map("accounts")
+}
+
+model Cart {
+  id        Int        @id @default(autoincrement())
+  accountId Int        @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  account   Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id                 Int             @id @default(autoincrement())
+  cartId             Int
+  sku                String
+  motorcycleId       Int
+  motorcycleColorId  Int?
+  quantity           Int             @default(1)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  cart               Cart            @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  motorcycle         Motorcycle      @relation(fields: [motorcycleId], references: [id], onDelete: Restrict)
+  motorcycleColor    MotorcycleColor? @relation(fields: [motorcycleColorId], references: [id], onDelete: Restrict)
+
+  @@unique([cartId, sku])
+  @@map("cart_items")
+}
+
+model Order {
+  id                Int                   @id @default(autoincrement())
+  code              String                @unique
+  accountId         Int
+  customerName      String
+  phone             String
+  address           String
+  totalAmount       Decimal               @db.Decimal(12, 0)
+  depositAmount     Decimal               @db.Decimal(12, 0)
+  status            OrderStatus           @default(PENDING_CONFIRMATION)
+  idempotencyKey    String
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  account           Account               @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  items             OrderItem[]
+  statusHistory     OrderStatusHistory[]
+  payments          PaymentTransaction[]
+  notifications     Notification[]
+
+  @@index([accountId, createdAt])
+  @@index([status, createdAt])
+  @@unique([accountId, idempotencyKey])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                Int              @id @default(autoincrement())
+  orderId           Int
+  motorcycleId      Int
+  motorcycleColorId Int?
+  sku               String
+  motorcycleName    String
+  colorName         String
+  batteryOption     String?
+  image             String?
+  unitPrice         Decimal          @db.Decimal(12, 0)
+  quantity          Int
+  lineTotal         Decimal          @db.Decimal(12, 0)
+  order             Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  motorcycle        Motorcycle       @relation(fields: [motorcycleId], references: [id], onDelete: Restrict)
+  motorcycleColor   MotorcycleColor? @relation(fields: [motorcycleColorId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id          Int         @id @default(autoincrement())
+  orderId     Int
+  changedById Int?
+  fromStatus  OrderStatus?
+  toStatus    OrderStatus
+  note        String?
+  createdAt   DateTime    @default(now())
+  order       Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  changedBy   Account?    @relation(fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+  @@map("order_status_history")
+}
+
+model InventoryMovement {
+  id                Int             @id @default(autoincrement())
+  motorcycleId      Int
+  motorcycleColorId Int?
+  changedById       Int
+  delta             Int
+  quantityBefore    Int
+  quantityAfter     Int
+  reason            String
+  orderId           Int?
+  createdAt         DateTime        @default(now())
+  motorcycle        Motorcycle      @relation(fields: [motorcycleId], references: [id], onDelete: Restrict)
+  motorcycleColor   MotorcycleColor? @relation(fields: [motorcycleColorId], references: [id], onDelete: Restrict)
+  changedBy         Account         @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([motorcycleId, createdAt])
+  @@index([motorcycleColorId, createdAt])
+  @@map("inventory_movements")
+}
+
+model Appointment {
+  id           Int               @id @default(autoincrement())
+  name         String
+  phone        String
+  type         AppointmentType
+  motorcycleId Int?
+  scheduledAt  DateTime
+  status       AppointmentStatus @default(NEW)
+  staffNote    String?
+  assignedToId Int?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  motorcycle   Motorcycle?       @relation(fields: [motorcycleId], references: [id], onDelete: SetNull)
+  assignedTo   Account?          @relation("AppointmentAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@index([status, scheduledAt])
+  @@map("appointments")
+}
+
+model PaymentTransaction {
+  id               Int           @id @default(autoincrement())
+  code             String        @unique
+  orderId          Int
+  amount           Decimal       @db.Decimal(12, 0)
+  status           PaymentStatus @default(PENDING)
+  idempotencyKey   String        @unique
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  order            Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, status])
+  @@map("payment_transactions")
+}
+
+model Notification {
+  id        Int                @id @default(autoincrement())
+  accountId Int
+  orderId   Int?
+  title     String
+  message   String
+  status    NotificationStatus @default(PENDING)
+  emailStatus String?
+  deliveryLog String?
+  createdAt DateTime           @default(now())
+  readAt   DateTime?
+  account   Account            @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  order     Order?             @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([accountId, status, createdAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  actorId     Int
+  action      String
+  targetType  String
+  targetId    String
+  details     Json?
+  createdAt   DateTime @default(now())
+  actor       Account  @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([targetType, targetId, createdAt])
+  @@map("audit_logs")
 }
 
 model Article {

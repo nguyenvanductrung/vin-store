@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { Roles, RolesGuard } from '../auth/roles';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { ArticlesService } from './articles.service';
 import { CreateArticleDto } from './dto/create-article.dto';
@@ -12,7 +13,8 @@ export class ArticlesController {
 
   @ApiOperation({ summary: 'Thêm bài viết mới' })
   @Post()
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles('ADMIN')
   create(@Body() createArticleDto: CreateArticleDto) {
     return this.articlesService.create(createArticleDto);
   }
@@ -25,14 +27,16 @@ export class ArticlesController {
 
   @ApiOperation({ summary: 'Lấy danh sách bài viết cho quản trị viên' })
   @Get('admin')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles('ADMIN')
   findAllAdmin(@Query('page') page?: string, @Query('limit') limit?: string, @Query('status') status?: string, @Query('q') q?: string) {
     return this.articlesService.findAllAdmin({ page, limit, status, q });
   }
 
   @ApiOperation({ summary: 'Lấy một bài viết cho quản trị viên' })
   @Get('admin/:id')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles('ADMIN')
   findOneAdmin(@Param('id') id: string) {
     return this.articlesService.findOneAdmin(+id);
   }
@@ -57,14 +61,16 @@ export class ArticlesController {
 
   @ApiOperation({ summary: 'Cập nhật bài viết' })
   @Patch(':id')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles('ADMIN')
   update(@Param('id') id: string, @Body() updateArticleDto: UpdateArticleDto) {
     return this.articlesService.update(+id, updateArticleDto);
   }
 
   @ApiOperation({ summary: 'Xóa bài viết' })
   @Delete(':id')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles('ADMIN')
   remove(@Param('id') id: string) {
     return this.articlesService.remove(+id);
   }

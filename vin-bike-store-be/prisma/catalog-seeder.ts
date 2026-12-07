@@ -30,6 +30,7 @@ export async function seedVinFastCatalog(prisma: PrismaClient) {
       // Preserve inventory and any later price/image edits made by the shop.
       update: { base_motorcycle_id: base.id },
       create: {
+        sku: `BIKE-CAT-${bike.slug.toUpperCase()}`,
         name: bike.name,
         slug: `vinfast-${bike.slug}`,
         type: 'new',

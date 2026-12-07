@@ -4,7 +4,10 @@ export type MotorcycleColorOption = Pick<MotorcycleColor, 'id' | 'color_name' | 
 
 export function getMotorcycleColorOptions(motorcycle: Pick<Motorcycle, 'type' | 'colors' | 'base_motorcycle'>): MotorcycleColorOption[] {
   if (motorcycle.type !== 'new') return [];
-  if (motorcycle.colors?.length) return motorcycle.colors;
+  if (motorcycle.colors?.length) {
+    const active = motorcycle.colors.filter((color) => color.is_active !== false && color.is_discontinued !== true);
+    return active.length === motorcycle.colors.length ? motorcycle.colors : active;
+  }
   return (motorcycle.base_motorcycle?.colors ?? []).filter((color) => color.is_active)
     .slice().sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
 }

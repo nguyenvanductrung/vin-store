@@ -1,10 +1,15 @@
 export type MotorcycleColor = {
   id?: number;
+  sku?: string;
   hex_code: string;
   color_name: string;
   price: number | string;
   original_price?: number | string | null;
   image?: string | null;
+  battery_option?: string | null;
+  quantity?: number;
+  is_active?: boolean;
+  is_discontinued?: boolean;
 };
 
 export type BaseMotorcycleColor = {
@@ -51,6 +56,7 @@ export type Motorcycle = {
   original_price?: number | string | null;
   battery_option?: string | null;
   quantity?: number | null;
+  is_discontinued?: boolean;
   stock_status?: 'available' | 'sold';
   license_plate?: string | null;
   odo?: number | null;

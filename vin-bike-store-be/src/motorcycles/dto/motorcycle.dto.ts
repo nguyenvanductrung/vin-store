@@ -1,9 +1,24 @@
-import { IsString, IsNumber, IsOptional, IsEnum, IsBoolean, IsArray, IsInt, Min, Max, ValidateNested, Length, Matches, ArrayMaxSize, ValidateIf } from 'class-validator';
+import { IsString, IsNumber, IsOptional, IsEnum, IsBoolean, IsArray, IsInt, Min, Max, ValidateNested, Length, Matches, ArrayMaxSize, ValidateIf, MaxLength } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { MotorcycleType, StockStatus } from '@prisma/client';
 import { trimString } from '../../common/color';
 
 export class CreateMotorcycleColorDto {
+  @IsOptional()
+  @IsNumber()
+  @IsInt()
+  @Min(0)
+  quantity?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  battery_option?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  is_active?: boolean;
+
   @IsString()
   @Matches(/^#[0-9a-fA-F]{6}$/, { message: 'Mã màu phải có dạng #RRGGBB.' })
   hex_code: string;
@@ -45,6 +60,12 @@ export class CreateMotorcycleDto {
 
   @IsNumber()
   price: number;
+
+  @IsOptional()
+  @IsNumber()
+  @IsInt()
+  @Min(0)
+  quantity?: number;
 
   @IsOptional()
   @IsNumber()
@@ -133,4 +154,21 @@ export class FilterMotorcycleDto {
   @IsOptional()
   @IsString()
   battery_type?: string;
+}
+
+export class AdjustInventoryDto {
+  @IsNumber() @IsInt() @Min(0)
+  quantity: number;
+
+  @IsOptional() @IsNumber() @IsInt() @Min(1)
+  motorcycleColorId?: number;
+
+  @Transform(trimString)
+  @IsString() @Length(3, 300)
+  reason: string;
+}
+
+export class SetDiscontinuedDto {
+  @IsBoolean()
+  isDiscontinued: boolean;
 }

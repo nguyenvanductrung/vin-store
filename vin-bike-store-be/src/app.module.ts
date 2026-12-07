@@ -11,6 +11,9 @@ import { ArticlesModule } from './articles/articles.module';
 import { BaseMotorcyclesModule } from './base-motorcycles/base-motorcycles.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { StoreConfigModule } from './store-config/store-config.module';
+import { OrdersModule } from './orders/orders.module';
+import { AppointmentsModule } from './appointments/appointments.module';
+import { ReportsModule } from './reports/reports.module';
 
 @Module({
   imports: [
@@ -26,6 +29,9 @@ import { StoreConfigModule } from './store-config/store-config.module';
     BaseMotorcyclesModule,
     DashboardModule,
     StoreConfigModule,
+    OrdersModule,
+    AppointmentsModule,
+    ReportsModule,
   ],
 })
 export class AppModule {}

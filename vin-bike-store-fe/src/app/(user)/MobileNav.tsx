@@ -12,6 +12,9 @@ const navItems = [
   { name: 'Thu Cũ', href: '/dinh-gia' },
   { name: 'Phụ Kiện', href: '/phu-kien' },
   { name: 'Tin Tức', href: '/tin-tuc' },
+  { name: 'Đặt lịch tư vấn / lái thử', href: '/dat-lich' },
+  { name: 'Giỏ hàng', href: '/gio-hang' },
+  { name: 'Tài khoản', href: '/tai-khoan' },
 ];
 
 export default function MobileNav() {

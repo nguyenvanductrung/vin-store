@@ -10,6 +10,8 @@ const navItems = [
   { name: 'Thu cũ', href: '/dinh-gia' },
   { name: 'Phụ kiện', href: '/phu-kien' },
   { name: 'Tin tức', href: '/tin-tuc' },
+  { name: 'Giỏ hàng', href: '/gio-hang' },
+  { name: 'Tài khoản', href: '/tai-khoan' },
 ];
 
 export default function HeaderNav() {

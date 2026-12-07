@@ -17,7 +17,7 @@ import { readError, useConfirm, useToast } from '@/components/admin/feedback';
 import { cn } from '@/lib/utils';
 
 type Kind = 'new' | 'old';
-type ColorVariant = { key: string; hex_code: string; color_name: string; price: string; original_price: string; image: string };
+type ColorVariant = { key: string; hex_code: string; color_name: string; price: string; original_price: string; image: string; battery_option: string };
 type StockStatus = 'available' | 'sold';
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/gif';
@@ -101,6 +101,7 @@ export function MotorcycleForm({ kind, id }: { kind: Kind; id?: string }) {
             price: c.price != null ? String(c.price) : '',
             original_price: c.original_price ? String(c.original_price) : '',
             image: c.image || '',
+            battery_option: c.battery_option || '',
           })));
         })
         .catch((loadError) => { if (active) setError(loadError instanceof Error ? loadError.message : 'Không thể tải dữ liệu xe.'); })
@@ -110,14 +111,14 @@ export function MotorcycleForm({ kind, id }: { kind: Kind; id?: string }) {
   }, [id, r.api]);
 
   /* ---------------- colors ---------------- */
-  const addColor = () => setColors((list) => [...list, { key: newKey(), hex_code: '#1f2937', color_name: '', price: list[list.length - 1]?.price ?? '', original_price: '', image: '' }]);
+  const addColor = () => setColors((list) => [...list, { key: newKey(), hex_code: '#1f2937', color_name: '', price: list[list.length - 1]?.price ?? '', original_price: '', image: '', battery_option: selectedBase?.battery_type || '' }]);
   const updateColor = (key: string, patch: Partial<ColorVariant>) => setColors((list) => list.map((c) => (c.key === key ? { ...c, ...patch } : c)));
   const removeColor = (key: string) => setColors((list) => list.filter((c) => c.key !== key));
   const selectedBase = baseModels.find((model) => String(model.id) === baseModelId);
   const availableColors = (selectedBase?.colors ?? []).filter((item) => item.is_active);
   const addBaseColor = (item: BaseMotorcycleColor) => setColors((list) => {
     if (list.some((color) => colorKey(color.color_name) === colorKey(item.color_name))) return list;
-    return [...list, { key: newKey(), color_name: item.color_name, hex_code: item.hex_code, image: item.image ?? '', price: '', original_price: '' }];
+    return [...list, { key: newKey(), color_name: item.color_name, hex_code: item.hex_code, image: item.image ?? '', price: '', original_price: '', battery_option: selectedBase?.battery_type || '' }];
   });
   const changeBaseModel = async (nextId: string) => {
     if (nextId === baseModelId) return;
@@ -242,6 +243,7 @@ export function MotorcycleForm({ kind, id }: { kind: Kind; id?: string }) {
         price: Number(c.price),
         original_price: c.original_price ? Number(c.original_price) : undefined,
         image: c.image || undefined,
+        battery_option: c.battery_option.trim() || undefined,
       }));
       payload.colors = variants;
       payload.color = 'Nhiều màu';
@@ -365,7 +367,7 @@ export function MotorcycleForm({ kind, id }: { kind: Kind; id?: string }) {
                     <li key={c.key} className="rounded-lg border border-slate-200 p-4">
                       <div className="flex gap-4">
                         <ColorImage image={c.image} disabled={uploading} onUpload={(e) => void uploadColorImage(c.key, e)} onClear={() => updateColor(c.key, { image: '' })} />
-                        <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+                        <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-[1fr_1fr_1fr_1fr_auto]">
                           <Field label="Tên màu" htmlFor={`c-name-${c.key}`} required error={validationErrors[index]}>
                             <div className="flex gap-2">
                               <label className="relative size-10 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-slate-200 shadow-sm" title="Chọn mã màu">
@@ -380,6 +382,9 @@ export function MotorcycleForm({ kind, id }: { kind: Kind; id?: string }) {
                           </Field>
                           <Field label="Giá gốc (₫)" htmlFor={`c-orig-${c.key}`}>
                             <Input id={`c-orig-${c.key}`} type="number" min={1} max={999_999_999_999} step={1} value={c.original_price} onChange={(e) => updateColor(c.key, { original_price: e.target.value })} placeholder="Không giảm" />
+                          </Field>
+                          <Field label="Tùy chọn pin" htmlFor={`c-battery-${c.key}`}>
+                            <Input id={`c-battery-${c.key}`} maxLength={100} value={c.battery_option} onChange={(e) => updateColor(c.key, { battery_option: e.target.value })} placeholder="Ví dụ: Pin LFP" />
                           </Field>
                           <div className="flex items-end">
                             <Button variant="danger-soft" size="icon" onClick={() => removeColor(c.key)} aria-label={`Xóa màu ${c.color_name || index + 1}`} title="Xóa màu"><Trash2 size={16} /></Button>
