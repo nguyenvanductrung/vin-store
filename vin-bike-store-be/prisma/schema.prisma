@@ -1,0 +1,227 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MotorcycleType {
+  new
+  old
+}
+
+enum StockStatus {
+  available
+  sold
+}
+
+enum ValuationStatus {
+  pending
+  reviewed
+  contacted
+}
+
+
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model BaseMotorcycle {
+  id               Int      @id @default(autoincrement())
+  name             String
+  slug             String   @unique
+  brand            String   @default("VinFast")
+  segment          String?
+
+  // Động cơ
+  motor_type       String?
+  nominal_power    String?
+  max_power        String?
+  max_speed        String?
+  waterproofing    String?
+
+  // Pin & Quãng đường
+  battery_type     String?
+  battery_capacity String?
+  range_per_charge String?
+  charging_time    String?
+
+  // Kích thước
+  dimensions       String?
+  weight           String?
+  seat_height      String?
+  trunk_volume     String?
+
+  // Khung gầm
+  brakes           String?
+  suspension       String?
+  lights           String?
+
+  description      String?
+
+  motorcycles      Motorcycle[]
+  colors           BaseMotorcycleColor[]
+
+  @@map("base_motorcycles")
+}
+
+model BaseMotorcycleColor {
+  id                 Int            @id @default(autoincrement())
+  base_motorcycle_id Int
+  color_name         String
+  color_key          String
+  hex_code           String
+  image              String?
+  sort_order         Int            @default(0)
+  is_active          Boolean        @default(true)
+  base_motorcycle    BaseMotorcycle @relation(fields: [base_motorcycle_id], references: [id], onDelete: Cascade)
+
+  @@unique([base_motorcycle_id, color_key])
+  @@map("base_motorcycle_colors")
+}
+
+model Motorcycle {
+  id               Int            @id @default(autoincrement())
+  name             String
+  slug             String         @unique
+  type             MotorcycleType
+  year             Int
+  color            String
+  price            Decimal        @db.Decimal(12, 0)
+  original_price   Decimal?       @db.Decimal(12, 0)
+  battery_option   String?
+  license_required Boolean        @default(false)
+
+  // Liên kết dòng xe gốc
+  base_motorcycle_id Int
+  base_motorcycle    BaseMotorcycle @relation(fields: [base_motorcycle_id], references: [id])
+
+  // Xe cu
+  license_plate    String?
+  odo              Int?
+  condition_status String?
+  stock_status     StockStatus    @default(available)
+
+  description      String?
+  images           String[]
+  is_featured      Boolean        @default(false)
+
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  colors           MotorcycleColor[]
+
+
+
+  @@map("motorcycles")
+}
+
+model MotorcycleColor {
+  id             Int        @id @default(autoincrement())
+  motorcycle_id  Int
+  hex_code       String
+  color_name     String
+  price          Decimal    @db.Decimal(12, 0)
+  original_price Decimal?   @db.Decimal(12, 0)
+  image          String?
+
+  motorcycle     Motorcycle @relation(fields: [motorcycle_id], references: [id], onDelete: Cascade)
+
+  @@map("motorcycle_colors")
+}
+
+model Accessory {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  category    String
+  price       Decimal  @db.Decimal(12, 0)
+  quantity    Int      @default(0)
+  description String?
+  images      String[]
+  is_active   Boolean  @default(true)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("accessories")
+}
+
+
+
+model Valuation {
+  id          Int             @id @default(autoincrement())
+  brand_model String
+  document_type String?
+  year        Int
+  odo_range   String
+  condition   String
+  phone       String
+  note        String?
+  images      String[]
+  status      ValuationStatus @default(pending)
+
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@map("valuations")
+}
+
+
+model AdminUser {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  @@map("admin_users")
+}
+
+model Article {
+  id             Int           @id @default(autoincrement())
+  title          String
+  slug           String        @unique
+  excerpt        String        @default("")
+  content        String
+  thumbnail      String?
+  thumbnailAlt   String?
+  category       String        @default("Tin tức")
+  tags           String[]      @default([])
+  author         String        @default("Xe Điện Phương Anh")
+  status         ArticleStatus @default(PUBLISHED)
+  featured       Boolean       @default(false)
+  seoTitle       String?
+  seoDescription String?
+  canonicalUrl   String?
+  readingTime    Int           @default(1)
+  viewCount      Int           @default(0)
+  publishedAt    DateTime      @default(now())
+  deletedAt      DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@map("articles")
+  @@index([status, publishedAt])
+  @@index([category])
+}
+
+model StoreConfig {
+  id          Int      @id @default(1)
+  phone       String?
+  zaloUrl     String?
+  facebookUrl String?
+  address     String?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("store_config")
+}

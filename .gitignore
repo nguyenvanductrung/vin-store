@@ -1,0 +1,40 @@
+# Dependencies
+**/node_modules/
+
+# Build output and coverage
+**/.next/
+**/out/
+**/dist/
+**/build/
+**/coverage/
+**/*.tsbuildinfo
+
+# Environment files and secrets (commit only examples)
+.env
+.env.*
+!.env.example
+!**/.env.example
+!**/.env.*.example
+
+# Local database, uploads, backups, and runtime artifacts
+**/uploads/
+.deployment/
+.playwright-cli/
+output/
+deploy/
+*.dump
+*.backup
+*.sql.gz
+*.log
+*.pid
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Editor and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

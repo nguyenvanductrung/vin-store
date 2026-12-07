@@ -1,0 +1,536 @@
+{
+  "verified_at": "2026-12-04",
+  "hex_note": "Mã HEX là màu minh họa gần đúng; tên màu và ảnh được đối chiếu trên trang sản phẩm VinFast.",
+  "models": [
+    {
+      "slug": "vinfast-amio",
+      "name": "VinFast Amio",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-vinfast-amio",
+      "colors": [
+        {
+          "color_name": "Đỏ tươi",
+          "hex_code": "#C62632",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio/hinh-anh-vinfast-amio-mau-do-mobile.webp"
+        },
+        {
+          "color_name": "Xanh Ngọc",
+          "hex_code": "#9FBDB0",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio/hinh-anh-vinfast-amio-mau-xanh-ngoc-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Ngọc Trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio/hinh-anh-vinfast-amio-mau-trang-mobile.webp"
+        },
+        {
+          "color_name": "Đen bóng",
+          "hex_code": "#17191C",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio/hinh-anh-vinfast-amio-mau-den-mobile.webp"
+        },
+        {
+          "color_name": "Xám",
+          "hex_code": "#989B9E",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio/hinh-anh-vinfast-amio-mau-xam-xi-mang-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-amio-s",
+      "name": "VinFast Amio S",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-vinfast-amio-s",
+      "colors": [
+        {
+          "color_name": "Đỏ Tươi",
+          "hex_code": "#C62632",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio-s/hinh-anh-vinfast-amio-s-mau-do-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Ngọc Trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio-s/hinh-anh-vinfast-amio-s-mau-trang-mobile.webp"
+        },
+        {
+          "color_name": "Xanh Ngọc",
+          "hex_code": "#9FBDB0",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio-s/hinh-anh-vinfast-amio-s-mau-xanh-ngoc-mobile.webp"
+        },
+        {
+          "color_name": "Đen bóng",
+          "hex_code": "#17191C",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio-s/hinh-anh-vinfast-amio-s-mau-den-mobile.webp"
+        },
+        {
+          "color_name": "Xám Xi Măng",
+          "hex_code": "#9A9D9E",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio-s/hinh-anh-vinfast-amio-s-mau-xam-xi-mang-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-amio-s2",
+      "name": "VinFast Amio S2",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-vinfast-amio-S2",
+      "colors": [
+        {
+          "color_name": "Đỏ Tươi",
+          "hex_code": "#C62632",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio-s2/hinh-anh-amio-s2-mau-do-mobile.webp"
+        },
+        {
+          "color_name": "Xanh Ngọc",
+          "hex_code": "#9FBDB0",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio-s2/hinh-anh-amio-s2-mau-xanh-ngoc-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Đen",
+          "hex_code": "#E9E9E7",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio-s2/hinh-anh-amio-s2-mau-trang-mobile.webp"
+        },
+        {
+          "color_name": "Đen bóng",
+          "hex_code": "#17191C",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio-s2/hinh-anh-amio-s2-mau-den-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Tím",
+          "hex_code": "#D8CEE7",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/amio-s2/hinh-anh-amio-s2-mau-hong-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-flazz",
+      "name": "VinFast Flazz",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-flazz",
+      "colors": [
+        {
+          "color_name": "Đỏ tươi",
+          "hex_code": "#C62632",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/flazz/hinh-anh-vinfast-flazz-mau-do-mobile.webp"
+        },
+        {
+          "color_name": "Xanh rêu",
+          "hex_code": "#485B49",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/flazz/hinh-anh-vinfast-flazz-mau-xanh-la-cay-mobile.webp"
+        },
+        {
+          "color_name": "Trắng ngọc trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/flazz/hinh-anh-vinfast-flazz-mau-trang-mobile.webp"
+        },
+        {
+          "color_name": "Đen bóng",
+          "hex_code": "#17191C",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/flazz/hinh-anh-vinfast-flazz-mau-den-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-flazz-max",
+      "name": "VinFast Flazz Max",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-vinfast-flazz-max",
+      "colors": [
+        {
+          "color_name": "Xanh",
+          "hex_code": "#3376B5",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/flazz-max/hinh-anh-vinfast-flazz-max-mau-xanh-duong-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Cam",
+          "hex_code": "#F4E9D8",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/flazz-max/hinh-anh-vinfast-flazz-max-mau-cam-mobile.webp"
+        },
+        {
+          "color_name": "Đen",
+          "hex_code": "#202124",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/flazz-max/hinh-anh-vinfast-flazz-max-mau-den-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-zgoo",
+      "name": "VinFast ZGoo",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-zgoo",
+      "colors": [
+        {
+          "color_name": "Xanh Oliu",
+          "hex_code": "#768066",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/zgoo/hinh-anh-vinfast-zgoo-mau-xanh-la-cay-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Ngọc trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/zgoo/hinh-anh-vinfast-zgoo-mau-trang-mobile.webp"
+        },
+        {
+          "color_name": "Đen bóng",
+          "hex_code": "#17191C",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/zgoo/hinh-anh-vinfast-zgoo-mau-den-mobile.webp"
+        },
+        {
+          "color_name": "Đỏ tươi",
+          "hex_code": "#C62632",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/zgoo/hinh-anh-vinfast-zgoo-mau-do-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-evo",
+      "name": "VinFast Evo",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-evo",
+      "colors": [
+        {
+          "color_name": "Đỏ tươi",
+          "hex_code": "#C62632",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo/hinh-anh-vinfast-evo-mau-do-mobile.webp"
+        },
+        {
+          "color_name": "Xanh Oliu",
+          "hex_code": "#768066",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo/hinh-anh-vinfast-evo-mau-xanh-mint-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Ngọc Trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo/hinh-anh-vinfast-evo-mau-trang-mobile.webp"
+        },
+        {
+          "color_name": "Đen",
+          "hex_code": "#202124",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo/hinh-anh-vinfast-evo-mau-den-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-evo-grand",
+      "name": "VinFast Evo Grand",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-evo-grand",
+      "colors": [
+        {
+          "color_name": "Đỏ tươi",
+          "hex_code": "#C62632",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand/hinh-anh-vinfast-evo-grand-mau-do-goc-ngang-mobile.webp"
+        },
+        {
+          "color_name": "Xanh Oliu",
+          "hex_code": "#768066",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand/hinh-anh-vinfast-evo-grand-mau-xanh-mint-goc-ngang-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Ngọc Trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand/hinh-anh-vinfast-evo-grand-mau-trang-goc-ngang-mobile.webp"
+        },
+        {
+          "color_name": "Đen",
+          "hex_code": "#202124",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand/hinh-anh-vinfast-evo-grand-mau-den-goc-ngang-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-evo-grand-limited",
+      "name": "VinFast Evo Grand Limited",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-evo-grand-limited",
+      "colors": [
+        {
+          "color_name": "Xanh cẩm thạch",
+          "hex_code": "#6D8E83",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand-limited-1501220926/hinh-anh-marble-green-desktop-20260922.webp"
+        },
+        {
+          "color_name": "Trắng sữa",
+          "hex_code": "#F2E8D5",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand-limited-1501220926/hinh-anh-milk-white-desktop-20260922.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-evo-grand-premia",
+      "name": "VinFast Evo Grand Premia",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-evo-grand-premia",
+      "colors": [
+        {
+          "color_name": "Nâu Titanium",
+          "hex_code": "#796653",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand-premia/hinh-anh-vinfast-evo-grand-premia-mau-nau-mobile.webp"
+        },
+        {
+          "color_name": "Xanh Oliu",
+          "hex_code": "#768066",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand-premia/hinh-anh-vinfast-evo-grand-premia-mau-xanh-mint-mobile.webp"
+        },
+        {
+          "color_name": "Đen Bóng Mới",
+          "hex_code": "#17191C",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand-premia/hinh-anh-vinfast-evo-grand-premia-mau-den-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-evo-lite",
+      "name": "VinFast Evo Lite",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-evo-lite",
+      "colors": [
+        {
+          "color_name": "Đỏ tươi",
+          "hex_code": "#C62632",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-lite/hinh-anh-xe-vinfast-evo-lite-mau-do-mobile.webp"
+        },
+        {
+          "color_name": "Xanh Oliu",
+          "hex_code": "#768066",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-lite/hinh-anh-xe-vinfast-evo-lite-mau-xanh-reu-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Ngọc Trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-lite/hinh-anh-xe-vinfast-evo-lite-mau-trang-mobile.webp"
+        },
+        {
+          "color_name": "Đen",
+          "hex_code": "#202124",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-lite/hinh-anh-xe-vinfast-evo-lite-mau-den-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-evo-grand-lite",
+      "name": "VinFast Evo Grand Lite",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-evo-grand-lite",
+      "colors": [
+        {
+          "color_name": "Tím",
+          "hex_code": "#8D749C",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand-lite/hinh-anh-vinfast-evo-grand-lite-mau-tim-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Ngọc Trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand-lite/hinh-anh-vinfast-evo-grand-lite-mau-trang-mobile.webp"
+        },
+        {
+          "color_name": "Đen",
+          "hex_code": "#202124",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand-lite/hinh-anh-vinfast-evo-grand-lite-mau-den-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-evo-lite-neo",
+      "name": "VinFast Evo Lite Neo",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-evo-lite-neo",
+      "colors": [
+        {
+          "color_name": "Xanh rêu",
+          "hex_code": "#485B49",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-lite-neo/hinh-anh-vinfast-evo-lite-neo-mau-xanh-reu-goc-ngang-mobile.webp"
+        },
+        {
+          "color_name": "Đỏ tươi",
+          "hex_code": "#C62632",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-lite-neo/hinh-anh-vinfast-evo-lite-neo-mau-do-goc-ngang-mobile.webp"
+        },
+        {
+          "color_name": "Xanh tím than",
+          "hex_code": "#303D60",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-lite-neo/hinh-anh-vinfast-evo-lite-neo-mau-xanh-tim-than-goc-ngang-mobile.webp"
+        },
+        {
+          "color_name": "Trắng ngọc trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-lite-neo/hinh-anh-vinfast-evo-lite-neo-mau-trang-goc-ngang-mobile.webp"
+        },
+        {
+          "color_name": "Đen nhám",
+          "hex_code": "#303236",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-lite-neo/hinh-anh-vinfast-evo-lite-neo-mau-den-goc-ngang-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-vf-drgnfly",
+      "name": "VinFast VF DrgnFly",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-dap-dien-drgnfly",
+      "colors": [
+        {
+          "color_name": "Đen bóng",
+          "hex_code": "#17191C",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/dragon-fly/mobile/hinh-anh-VinFast-Dragon-fly-product-summary.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-feliz-ii",
+      "name": "VinFast Feliz II",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-vinfast-feliz-II",
+      "colors": [
+        {
+          "color_name": "Đỏ tươi",
+          "hex_code": "#C62632",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/feliz-ii/hinh-anh-vinfast-feliz-ii-mau-do-mobile-20250910.webp"
+        },
+        {
+          "color_name": "Xanh Oliu",
+          "hex_code": "#768066",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/feliz-ii/hinh-anh-vinfast-feliz-ii-mau-xanh-ngoc-mobile-20250910.webp"
+        },
+        {
+          "color_name": "Trắng Ngọc Trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/feliz-ii/hinh-anh-vinfast-feliz-ii-mau-trang-mobile-20250910.webp"
+        },
+        {
+          "color_name": "Đen Bóng",
+          "hex_code": "#17191C",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/feliz-ii/hinh-anh-vinfast-feliz-ii-mau-den-mobile-20250910.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-feliz-2025",
+      "name": "VinFast Feliz 2025",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-feliz",
+      "colors": [
+        {
+          "color_name": "Xanh Rêu",
+          "hex_code": "#485B49",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/feliz-2025/hinh-anh-vinfast-feliz-2025-mau-xanh-la-cay-mobile.webp"
+        },
+        {
+          "color_name": "Xanh Oliu",
+          "hex_code": "#768066",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/feliz-2025/hinh-anh-vinfast-feliz-2025-mau-xanh-ngoc-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Ngọc Trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/feliz-2025/hinh-anh-vinfast-feliz-2025-mau-trang-mobile.webp"
+        },
+        {
+          "color_name": "Đen Bóng",
+          "hex_code": "#17191C",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/feliz-2025/hinh-anh-vinfast-feliz-2025-mau-den-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-kyo",
+      "name": "VinFast Kyo",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-vinfast-kyo",
+      "colors": [
+        {
+          "color_name": "Đỏ",
+          "hex_code": "#B6262D",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/kyo/hinh-anh-vinfast-kyo-mau-do-mobile.webp"
+        },
+        {
+          "color_name": "Xanh Oliu",
+          "hex_code": "#768066",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/kyo/hinh-anh-vinfast-kyo-mau-xi-mang-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Ngọc Trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/kyo/hinh-anh-vinfast-kyo-mau-trang-mobile.webp"
+        },
+        {
+          "color_name": "Đen Bóng",
+          "hex_code": "#17191C",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/kyo/hinh-anh-vinfast-kyo-mau-den-mobile.webp"
+        },
+        {
+          "color_name": "Nâu Ánh Kim",
+          "hex_code": "#8C7059",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/kyo/hinh-anh-vinfast-kyo-mau-nau-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-vero-x",
+      "name": "VinFast Vero X",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-verox",
+      "colors": [
+        {
+          "color_name": "Xanh Oliu",
+          "hex_code": "#768066",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/vero-x/hinh-anh-vinfast-vero-x-mau-xanh-ngoc-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Ngọc Trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/vero-x/hinh-anh-vinfast-vero-x-mau-trang-mobile.webp"
+        },
+        {
+          "color_name": "Xanh Rêu",
+          "hex_code": "#485B49",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/vero-x/hinh-anh-vinfast-vero-x-mau-xanh-la-cay-mobile.webp"
+        },
+        {
+          "color_name": "Đen nhám",
+          "hex_code": "#303236",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/vero-x/hinh-anh-vinfast-vero-x-mau-den-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-viper",
+      "name": "VinFast Viper",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-vinfast-viper",
+      "colors": [
+        {
+          "color_name": "Đỏ Tươi",
+          "hex_code": "#C62632",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/viper/hinh-anh-vinfast-viper-mau-do-mobile.webp"
+        },
+        {
+          "color_name": "Xám",
+          "hex_code": "#989B9E",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/viper/hinh-anh-vinfast-viper-mau-xam-mobile.webp"
+        },
+        {
+          "color_name": "Trắng",
+          "hex_code": "#F5F5F2",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/viper/hinh-anh-vinfast-viper-mau-trang-mobile.webp"
+        },
+        {
+          "color_name": "Đen",
+          "hex_code": "#202124",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/viper/hinh-anh-vinfast-viper-mau-den-mobile.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vinfast-kinet",
+      "name": "VinFast Kinet",
+      "source_url": "https://vinfastauto.com/vn_vi/xe-may-dien-vinfast-kinet",
+      "colors": [
+        {
+          "color_name": "Đỏ Đen",
+          "hex_code": "#A91F2C",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/kinet/hinh-anh-vinfast-kinet-mau-do-mobile.webp"
+        },
+        {
+          "color_name": "Xám Xi Măng",
+          "hex_code": "#9A9D9E",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/kinet/hinh-anh-vinfast-kinet-mau-xi-mang-mobile.webp"
+        },
+        {
+          "color_name": "Trắng Ngọc Trai",
+          "hex_code": "#F3F2E9",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/kinet/hinh-anh-vinfast-kinet-mau-trang-mobile.webp"
+        },
+        {
+          "color_name": "Đen Bóng",
+          "hex_code": "#17191C",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/kinet/hinh-anh-vinfast-kinet-mau-den-mobile.webp"
+        },
+        {
+          "color_name": "Nâu Ánh Kim",
+          "hex_code": "#8C7059",
+          "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/kinet/hinh-anh-vinfast-kinet-mau-nau-mobile.webp"
+        }
+      ]
+    }
+  ]
+}
